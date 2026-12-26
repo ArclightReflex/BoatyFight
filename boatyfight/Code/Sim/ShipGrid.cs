@@ -548,6 +548,84 @@ public sealed class ShipGrid
     }
 
     /// <summary>
+    /// Builds a playable M1 combat skiff: open-top deck with raised bow, central bulkhead,
+    /// core block, one fixed blind-fire cannon mount, and an ammo rack holding oversized shells.
+    /// Hull footprint: X in [3..20] (9 m), Y in [3..8] (3 m), Z in [0..3] (2 m).
+    /// </summary>
+    public void BuildCombatSkiff()
+    {
+        Clear();
+        int x0 = 3, x1 = 20;
+        int y0 = 3, y1 = 8;
+        int z0 = 0, z1 = 2;
+
+        for ( int z = z0; z <= z1; z++ )
+        for ( int y = y0; y <= y1; y++ )
+        for ( int x = x0; x <= x1; x++ )
+        {
+            bool isBottom = z == z0;
+            bool isWall = x == x0 || x == x1 || y == y0 || y == y1;
+            if ( isBottom || isWall )
+            {
+                TrySetCell( x, y, z, CellType.Hull );
+                SetHoldable( x, y, z, canHold: false, displace: true );
+            }
+            else
+            {
+                SetHoldable( x, y, z, canHold: true, displace: true );
+            }
+        }
+
+        // Raised bow wave-breaker (z=3 at front X=19..20)
+        for ( int y = y0; y <= y1; y++ )
+        {
+            TrySetCell( x1, y, 3, CellType.Hull );
+            SetHoldable( x1, y, 3, canHold: false, displace: false );
+        }
+
+        // Mid-ship watertight bulkhead divider (low enough to step over or climb)
+        for ( int y = y0 + 1; y <= y1 - 1; y++ )
+        {
+            TrySetCell( 11, y, 1, CellType.Bulkhead );
+            SetHoldable( 11, y, 1, canHold: false, displace: true );
+        }
+
+        // Walkable forward/aft deck planks on z=1 (leaving side bilge channels exposed to flooding!)
+        for ( int x = 5; x <= 18; x++ )
+        {
+            if ( x == 11 ) continue;
+            TrySetCell( x, 5, 1, CellType.Hull );
+            SetHoldable( x, 5, 1, canHold: false, displace: true );
+            TrySetCell( x, 6, 1, CellType.Hull );
+            SetHoldable( x, 6, 1, canHold: false, displace: true );
+        }
+
+        // Ship core (stern-center, protected by bulkhead)
+        TrySetCell( 6, 5, 1, CellType.Core );
+        SetHoldable( 6, 5, 1, canHold: false, displace: true );
+
+        // Sealed buoyancy foam pods inside port/starboard bow to keep the skiff lively on waves
+        TrySetCell( 18, 4, 1, CellType.Foam );
+        SetHoldable( 18, 4, 1, canHold: false, displace: true );
+        TrySetCell( 18, 7, 1, CellType.Foam );
+        SetHoldable( 18, 7, 1, canHold: false, displace: true );
+        TrySetCell( 4, 4, 1, CellType.Foam );
+        SetHoldable( 4, 4, 1, canHold: false, displace: true );
+        TrySetCell( 4, 7, 1, CellType.Foam );
+        SetHoldable( 4, 7, 1, canHold: false, displace: true );
+
+        // Fixed heavy cannon mounted forward (z=2 centerline so barrel clears bow)
+        TrySetCell( 15, 5, 2, CellType.Cannon );
+        SetHoldable( 15, 5, 2, canHold: false, displace: false );
+
+        // Ammo rack aft (forces player to carry oversized shells forward to load!)
+        TrySetCell( 8, 6, 2, CellType.AmmoRack );
+        SetHoldable( 8, 6, 2, canHold: false, displace: false );
+
+        RebuildTopology( bumpRev: false );
+    }
+
+    /// <summary>
     /// Computes combined dry + water mass and local CoM (in meters relative to ship origin).
     /// </summary>
     public void ComputeMassAndCom( out float totalMass, out Vec3 localCom )

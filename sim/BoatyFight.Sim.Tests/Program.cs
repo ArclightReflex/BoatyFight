@@ -23,6 +23,7 @@ internal static class Program
         Run( "8. WaterFrame 880-byte roundtrip codec (<=0.05 cell err)", TestWaterFrameCodec );
         Run( "9. Core BFS disconnect pruning (zero-GC)", TestBfsPruning );
         Run( "10. 16-ship 30 Hz full-grid benchmark & Zero-GC check", Test16ShipBenchmark );
+        Run( "11. M1 combat skiff deck support, raycast breach & sink", TestM1CombatSkiff );
 
         Console.WriteLine( $"\nSummary: {_passed} passed, {_failed} failed." );
         return _failed == 0 ? 0 : 1;
@@ -380,5 +381,38 @@ internal static class Program
         Console.WriteLine( $"       16 ships x 1728 cells, 6/5/5 CA, 900 ticks: avg={avg:F3} ms, p95={p95:F3} ms, p99={p99:F3} ms, alloc={allocDelta} B" );
         Assert( allocDelta == 0, $"Expected 0 B managed allocation in hot loop, got {allocDelta} B" );
         Assert( p99 < 3.0, $"Sim kernel p99 {p99:F3} ms exceeded 3.0 ms budget." );
+    }
+
+    private static void TestM1CombatSkiff()
+    {
+        var grid = new ShipGrid { Key = ShipKey.Create( 0, 1 ) };
+        grid.BuildCombatSkiff();
+        Assert( grid.SolidCount > 150 && grid.CoreIndex >= 0, $"Invalid skiff: solid={grid.SolidCount}" );
+
+        var pose = new BodyPose { Position = new Vec3( 0f, 0f, -0.5f ), Rotation = Quat.Identity };
+        // Player foot hovering above central walkway plank at x=12, y=5, z=1 (top is 1.0 m local = 0.5 m world).
+        Vec3 plankCenter = ShipGrid.CellCenterLocal( 12, 5, 1 );
+        Vec3 worldFoot = GridQueries.LocalToWorld( in pose, new Vec3( plankCenter.X, plankCenter.Y, 1.05f ) );
+        Assert( GridQueries.TryFindDeckSupport( grid, in pose, in worldFoot, out ushort cellIdx, out _, out float topZ ),
+            "Expected deck support on walkway plank." );
+        Assert( MathF.Abs( topZ - 1.0f ) < 1e-3f && cellIdx == SimConstants.CellIndex( 12, 5, 1 ),
+            $"Unexpected support cell={cellIdx}, topZ={topZ}" );
+
+        // Raycast hits port wall.
+        Vec3 rayStart = new( 0f, -6f, 0.25f );
+        Assert( GridQueries.RaycastSolid( grid, in pose, in rayStart, Vec3.UnitY, 10f, out int hitCell, out _ ),
+            "Expected raycast to hit port hull wall." );
+        Assert( grid.Type[hitCell] != CellType.Empty, "Hit cell must be solid." );
+
+        // Heavy cannon blast punches breach into hull wall.
+        Vec3 blastLocal = ShipGrid.CellCenterLocal( hitCell );
+        bool sunk = GridQueries.ApplyExplosionDamage( grid, in blastLocal, 0.9f, 220, out int breached, out _ );
+        Assert( !sunk && breached >= 1, $"Expected >=1 breached cell without killing core, got sunk={sunk}, breached={breached}" );
+
+        // Destroying core sinks ship.
+        Vec3 coreLocal = ShipGrid.CellCenterLocal( grid.CoreIndex );
+        bool coreSunk = GridQueries.ApplyExplosionDamage( grid, in coreLocal, 0.8f, 320, out _, out _ );
+        Assert( coreSunk, "Destroying core must sink ship." );
+        Console.WriteLine( $"       skiff solid={grid.SolidCount}, breached={breached}, coreSunk={coreSunk}" );
     }
 }

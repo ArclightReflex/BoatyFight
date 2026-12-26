@@ -1,0 +1,61 @@
+@using System;
+@using System.Linq;
+@using Sandbox;
+@using Sandbox.UI;
+@using BoatyFight;
+@namespace BoatyFight.UI
+@inherits PanelComponent
+
+<root>
+    <div class="crosshair">+</div>
+    <div class="hud-top">
+        <div class="title">BoatyFight · M1 Greybox (1v1)</div>
+        <div class="controls">WASD Move | Space Jump | Hold LMB Water Cannon (overcharge=burst!) | RMB Pump | E Shell/Load | F Fire Cannon | R Elev+</div>
+    </div>
+
+    <div class="hud-bottom">
+        <div class="stat">
+            <label>TANK</label>
+            <div class="bar"><div class="fill tank" style="width: @(TankPct)%"></div></div>
+            <span>@(TankPct.ToString("F0"))%</span>
+        </div>
+        <div class="stat">
+            <label>CHARGE</label>
+            <div class="bar"><div class="fill @(IsOvercharging ? "warn" : "charge")" style="width: @(ChargePct)%"></div></div>
+            <span>@(ChargePct.ToString("F0"))%</span>
+        </div>
+        <div class="stat-text">
+            <div>My Flood: @MyWater.ToString("F1") cells @(MySunk ? "[SUNK]" : "")</div>
+            <div>Enemy Flood: @EnemyWater.ToString("F1") cells @(EnemySunk ? "[SUNK]" : "")</div>
+            <div>Shell: @(Carrying ? "CARRYING" : "EMPTY")</div>
+        </div>
+    </div>
+
+    @if ( !string.IsNullOrEmpty( Hint ) )
+    {
+        <div class="hint">@Hint</div>
+    }
+</root>
+
+@code {
+    float TankPct => (DeckPlayerController.Local?.WaterGun.TankFill ?? 0f) * 100f;
+    float ChargePct => System.Math.Clamp( (DeckPlayerController.Local?.WaterGun.ChargeSeconds ?? 0f) / BoatyFight.Sim.HandheldWaterGun.FullChargeSeconds, 0f, 1.32f ) * 75f;
+    bool IsOvercharging => (DeckPlayerController.Local?.WaterGun.ChargeSeconds ?? 0f) > BoatyFight.Sim.HandheldWaterGun.FullChargeSeconds;
+    bool Carrying => DeckPlayerController.Local?.CarryingShell ?? false;
+    string Hint => DeckPlayerController.Local?.StatusHint ?? "";
+
+    float MyWater => BoatEntity.AllBoats.FirstOrDefault( b => b.IsValid() && !b.IsEnemy )?.TotalWaterCells ?? 0f;
+    bool MySunk => BoatEntity.AllBoats.FirstOrDefault( b => b.IsValid() && !b.IsEnemy )?.IsSunk ?? false;
+    float EnemyWater => BoatEntity.AllBoats.FirstOrDefault( b => b.IsValid() && b.IsEnemy )?.TotalWaterCells ?? 0f;
+    bool EnemySunk => BoatEntity.AllBoats.FirstOrDefault( b => b.IsValid() && b.IsEnemy )?.IsSunk ?? false;
+
+    protected override int BuildHash() => System.HashCode.Combine(
+        (int)TankPct,
+        (int)ChargePct,
+        (int)(MyWater * 10f),
+        (int)(EnemyWater * 10f),
+        Carrying,
+        Hint,
+        MySunk,
+        EnemySunk );
+}
