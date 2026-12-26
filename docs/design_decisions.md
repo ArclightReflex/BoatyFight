@@ -54,4 +54,14 @@
 - `BoatEntity` 实机 Play Mode 1.5 s 验证：成功创建（`220` 实体格、`12` 粗碰撞盒、`dryMass=8910 kg`），`submerged=true`，随波浪起伏至 `worldPos=(0,0,8.1173)`、`worldRot=(-0.09296,0.04977,0.00004,0.99443)`，无运行时异常或报错。
 - 自动化脚本：[verify_sbox.py](<C:/Pack/SandboxFlood/sim/verify_sbox.py>)（通过 `sbox-cli --project` 启动编辑器、检查编译状态、进 Play Mode 跑反射与物理探针）。
 
+## 6. 架构转向：迁移为原生 `facepunch.sandbox` Addon（2026-12-26）
+- 用户拍板采用 **原生 Sandbox Addon（`boatyfight_addon/`，`ParentPackage: facepunch.sandbox`）**，不再重造玩家控制器/武器切换/HUD/Q 键菜单。
+- 直接继承 s&box 官方 Sandbox 的：**`PlayerController`、`Citizen` 模型、`1-9` 武器栏、`Q` 键刷物菜单、`E` 键物理搬运、Physgun/Toolgun 焊接、联机大厅**。
+- 修复两个试玩核心手感 Bug：
+  1. **水炮“推人不推船”**：M1 版船重 `~9000 kg` 而水炮最大冲量仅 `650 N·s`（`Δv = 0.07 m/s`），且向下射击命中自家船时会把整对冲量归零。Addon 版将 `BfBoat` 默认质量调至 **`420 kg`**、`BfWaterCannon` 满蓄冲量调至 **`2600 N·s`**，并在追踪时排除脚下船体将 **100% 反推冲量直接作用到船体**（实测单次喷射 `Δv = +6.19 m/s`，船体滑行丝滑）。
+  2. **船载固定炮“没用”**：改为可焊接/独立摆放的 `BfFixedCannon`（`.sent`），配合可 `E`/物理枪搬运的 `35 kg` 大炮弹 `BfCannonShell`（靠近炮尾自动装填，`E` 开炮或空膛切换仰角）；提高炮弹初速至 `24 m/s`、重力 `1.85×`、爆炸半径 `2.0 m`、落水 `2.2×` 造浪灌水（实测单发直接炸穿敌船 **36 格** 船壳并注入 `1.2` 格积水）。
+- `.csx` 关键约束记录：s&box `.csx` 静态类禁止静态属性/可写静态字段，只允许 `const`、`static readonly` 和静态方法。
+- 原 `boatyfight/`（独立 Game）与 `sim/BoatyFight.Sim.Tests`（纯 C# 无头 16 船 Benchmark）保留作参考与压测内核。
+
+
 

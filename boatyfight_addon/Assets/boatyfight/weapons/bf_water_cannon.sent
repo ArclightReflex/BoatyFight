@@ -1,0 +1,9 @@
+{
+  "Prefab": "boatyfight/weapons/bf_water_cannon.prefab",
+  "Title": "Water Cannon",
+  "Description": "Infinite-ammo charge water cannon. Pushes your BOAT (not you!), overcharge harmless burst spills water. RMB pumps bilge.",
+  "Category": "Weapon",
+  "IncludeCode": false,
+  "__references": [],
+  "__version": 0
+}

@@ -1,0 +1,36 @@
+{
+  "RootObject": {
+    "__guid": "a1000000-0000-4000-8000-000000000001",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "bf_ocean",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "water",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "BfOceanSurface",
+        "__guid": "a1000000-0000-4000-8000-000000000002",
+        "__enabled": true,
+        "Flags": 0,
+        "Resolution": 32,
+        "SizeMeters": 90,
+        "WaveScale": 1
+      }
+    ],
+    "Children": []
+  },
+  "ShowInMenu": true,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontCollapse": false,
+  "__references": [],
+  "__version": 2
+}

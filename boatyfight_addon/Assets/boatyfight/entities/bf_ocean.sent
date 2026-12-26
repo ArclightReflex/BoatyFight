@@ -1,0 +1,9 @@
+{
+  "Prefab": "boatyfight/entities/bf_ocean.prefab",
+  "Title": "BoatyFight Ocean",
+  "Description": "Deterministic 3-band Gerstner ocean for BoatyFight boats and swimming.",
+  "Category": "BoatyFight",
+  "IncludeCode": false,
+  "__references": [],
+  "__version": 0
+}

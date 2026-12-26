@@ -1,0 +1,107 @@
+{
+  "RootObject": {
+    "__guid": "a5000000-0000-4000-8000-000000000001",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "bf_water_cannon",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 1,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 1,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.BoxCollider",
+        "__guid": "a5000000-0000-4000-8000-000000000002",
+        "__enabled": true,
+        "Flags": 0,
+        "Center": "0,0,0",
+        "Scale": "22,8,10",
+        "Static": false
+      },
+      {
+        "__type": "Sandbox.Rigidbody",
+        "__guid": "a5000000-0000-4000-8000-000000000003",
+        "__enabled": true,
+        "Flags": 0,
+        "Gravity": true,
+        "MotionEnabled": true,
+        "MassOverride": 4,
+        "RigidbodyFlags": 0,
+        "StartAsleep": false
+      },
+      {
+        "__type": "BfWaterCannon",
+        "__guid": "a5000000-0000-4000-8000-000000000004",
+        "__enabled": true,
+        "Flags": 0,
+        "BaseImpulseSi": 2600,
+        "DeployTime": 0.2,
+        "DisplayName": "Water Cannon",
+        "DroppedGameObject": {
+          "_type": "gameobject",
+          "go": "a5000000-0000-4000-8000-000000000005"
+        },
+        "FullChargeSeconds": 1.6,
+        "HoldBone": "hold_r",
+        "HoldType": "pistol",
+        "OverchargeBurstSeconds": 2.4,
+        "PreferredSlot": 2,
+        "PrimaryAutomatic": true,
+        "PrimaryDelay": 0.05,
+        "SecondaryAutomatic": true,
+        "SecondaryDelay": 0.05,
+        "UsesAmmo": false,
+        "ViewModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/rpg/rpg_vm.prefab"
+        },
+        "WorldModelPrefab": {
+          "_type": "gameobject",
+          "prefab": "weapons/rpg/rpg_wm.prefab"
+        }
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "a5000000-0000-4000-8000-000000000005",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "DroppedModel",
+        "Position": "0,0,0",
+        "Rotation": "0,0,0,1",
+        "Scale": "0.55,0.22,0.22",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "a5000000-0000-4000-8000-000000000006",
+            "__enabled": true,
+            "Flags": 0,
+            "Model": "models/dev/box.vmdl",
+            "RenderType": "On",
+            "Tint": "0.18,0.68,0.92,1"
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ShowInMenu": true,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontCollapse": false,
+  "__references": [],
+  "__version": 2
+}

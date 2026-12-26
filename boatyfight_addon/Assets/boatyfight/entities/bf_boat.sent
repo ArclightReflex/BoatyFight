@@ -1,0 +1,9 @@
+{
+  "Prefab": "boatyfight/entities/bf_boat.prefab",
+  "Title": "BoatyFight Boat",
+  "Description": "Floodable voxel hull with dynamic mass, buoyancy, and breach CA.",
+  "Category": "BoatyFight",
+  "IncludeCode": false,
+  "__references": [],
+  "__version": 0
+}
