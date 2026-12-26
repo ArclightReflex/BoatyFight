@@ -1,0 +1,12 @@
+# .NET build outputs (keep sim test csproj tracked)
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.sbox/
+.verify/
+boatyfight/*.csproj
+boatyfight/*.slnx
+boatyfight/*.sln
