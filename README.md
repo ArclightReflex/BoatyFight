@@ -1,0 +1,2 @@
+# BoatyFight
+sbox gamemode
